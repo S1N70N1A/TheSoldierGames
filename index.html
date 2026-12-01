@@ -57,7 +57,8 @@ const games=[
 {id:'shooter',name:'Space Defender',cat:'Tiro fictício',emoji:'🚀',colors:['#3c286b','#101d42'],desc:'Um jogo arcade fictício de naves: desvie dos meteoros e marque pontos. Não representa armas reais.'},
 {id:'memory',name:'Memória Pixel',cat:'Quebra-cabeças',emoji:'🧠',colors:['#5b3978','#1c3154'],desc:'Encontre todos os pares de símbolos iguais com o menor número de tentativas.'},
 {id:'football',name:'Pênalti de Ouro',cat:'Futebol',emoji:'⚽',colors:['#28704e','#153b36'],desc:'Escolha um canto do gol e tente marcar. O goleiro escolhe uma direção aleatória.'},
-{id:'snake',name:'Snake Classic',cat:'Clássicos',emoji:'🐍',colors:['#4b7132','#172e29'],desc:'Clássico jogo da cobrinha. Pegue as maçãs sem bater nas paredes ou em si mesmo.'}
+{id:'snake',name:'Snake Classic',cat:'Clássicos',emoji:'🐍',colors:['#4b7132','#172e29'],desc:'Clássico jogo da cobrinha. Pegue as maçãs sem bater nas paredes ou em si mesmo.'},
+{id:'pixel',name:'Pixel Adventure',cat:'Aventura',emoji:'🪙',colors:['#7651a8','#243b55'],desc:'Explore a fase, pule obstáculos, colete moedas e alcance a chegada!'}
 ];
 const grid=document.getElementById('grid'),modal=document.getElementById('modal'),stage=document.getElementById('stage'),statusEl=document.getElementById('status');
 let activeCat='Todos',query='',cleanup=()=>{};
@@ -66,7 +67,7 @@ document.getElementById('filters').addEventListener('click',e=>{let b=e.target.c
 document.getElementById('search').addEventListener('input',e=>{query=e.target.value.toLowerCase().trim();render()});
 grid.addEventListener('click',e=>{let b=e.target.closest('[data-play]');if(b)openGame(b.dataset.play)});
 function say(t){statusEl.textContent=t}
-function openGame(id){let g=games.find(x=>x.id===id);if(!g)return;cleanup();stage.innerHTML='';document.getElementById('modalTitle').textContent=g.name;document.getElementById('description').textContent=g.desc;modal.classList.add('open');say('');({race:raceGame,adventure:adventureGame,blocks:blocksGame,shooter:shooterGame,memory:memoryGame,football:footballGame,snake:snakeGame})[id]();}
+function openGame(id){let g=games.find(x=>x.id===id);if(!g)return;cleanup();stage.innerHTML='';document.getElementById('modalTitle').textContent=g.name;document.getElementById('description').textContent=g.desc;modal.classList.add('open');say('');({race:raceGame,adventure:adventureGame,blocks:blocksGame,shooter:shooterGame,memory:memoryGame,football:footballGame,snake:snakeGame,pixel:pixelGame})[id]();}
 function closeGame(){cleanup();modal.classList.remove('open');stage.innerHTML=''}
 document.getElementById('close').onclick=closeGame;modal.addEventListener('click',e=>{if(e.target===modal)closeGame()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))closeGame()});
 function canvas(w=480,h=300){let c=document.createElement('canvas');c.width=w;c.height=h;stage.append(c);return [c,c.getContext('2d')]}
@@ -78,6 +79,142 @@ function shooterGame(){let [c,x]=canvas(360,340),ship=160,rocks=[],score=0,over=
 function memoryGame(){let symbols=['🚀','⚽','🧱','⭐','🎮','🍀','🏆','🐉'],deck=[...symbols,...symbols].sort(()=>Math.random()-.5),first=null,lock=false,matches=0,moves=0;let box=document.createElement('div');box.className='memory-grid';stage.append(box);function draw(){box.innerHTML='';deck.forEach((v,i)=>{let b=document.createElement('button');b.className='memory-card';b.textContent=v.show||v.matched?v:'?';b.classList.toggle('revealed',!!(v.show||v.matched));b.onclick=()=>flip(i);box.append(b)})}deck=deck.map(v=>({v}));function flip(i){if(lock||deck[i].matched||deck[i].show)return;deck[i].show=true;draw();if(first===null){first=i;return}moves++;if(deck[first].v===deck[i].v){deck[first].matched=deck[i].matched=true;matches++;first=null;say(`Pares: ${matches}/8 · Tentativas: ${moves}`);if(matches===8)say(`Parabéns! Você venceu em ${moves} tentativas.`)}else{lock=true;let a=first;first=null;setTimeout(()=>{deck[a].show=deck[i].show=false;lock=false;draw();say(`Pares: ${matches}/8 · Tentativas: ${moves}`)},700)}}draw();say('Pares: 0/8 · Tentativas: 0');controls([['Reiniciar',()=>{deck.sort(()=>Math.random()-.5);deck.forEach(v=>{v.show=false;v.matched=false});first=null;lock=false;matches=0;moves=0;draw();say('Pares: 0/8 · Tentativas: 0')} ]])}
 function footballGame(){let [c,x]=canvas(400,280),score=0,shots=0;function draw(result='Escolha um canto para chutar!'){x.fillStyle='#23764a';x.fillRect(0,0,400,280);x.fillStyle='#e9f3ef';x.strokeStyle='white';x.lineWidth=5;x.strokeRect(85,35,230,105);x.beginPath();x.moveTo(200,35);x.lineTo(200,140);x.stroke();x.fillStyle='#fff';x.font='bold 18px Arial';x.fillText('⚽',187,245);x.fillStyle='#fff';x.font='15px Arial';x.fillText('GOLS: '+score+' / '+shots,12,22);x.font='14px Arial';x.fillText(result,75,180)}function kick(dir){let goalie=['esquerda','centro','direita'][Math.floor(Math.random()*3)],goal=dir!==goalie;shots++;if(goal)score++;draw(goal?'GOOOOL! ⚽':'O goleiro defendeu! 🧤');say(`Placar: ${score} gols em ${shots} chutes`)}draw();controls([['↖ Esquerda',()=>kick('esquerda')],['↑ Centro',()=>kick('centro')],['↗ Direita',()=>kick('direita')],['Reiniciar',()=>{score=shots=0;draw()}]])}
 function snakeGame(){let [c,x]=canvas(320,320),size=16,cell=20,snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}],dir={x:1,y:0},food={x:12,y:8},score=0,over=false;function draw(){x.fillStyle='#101e25';x.fillRect(0,0,320,320);x.fillStyle='#ff6b6b';x.fillRect(food.x*cell,food.y*cell,cell-2,cell-2);snake.forEach((p,i)=>{x.fillStyle=i?'#70bd54':'#b4ed68';x.fillRect(p.x*cell,p.y*cell,cell-2,cell-2)});x.fillStyle='white';x.font='14px Arial';x.fillText('Pontos: '+score,8,16);if(over){x.fillStyle='#000b';x.fillRect(0,0,320,320);x.fillStyle='white';x.font='bold 24px Arial';x.fillText('FIM DE JOGO',75,160)}}function step(){if(over)return;let h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};if(h.x<0||h.y<0||h.x>=16||h.y>=16||snake.some(p=>p.x===h.x&&p.y===h.y)){over=true;draw();return}snake.unshift(h);if(h.x===food.x&&h.y===food.y){score++;food={x:Math.floor(Math.random()*16),y:Math.floor(Math.random()*16)}}else snake.pop();draw()}function set(d){if(d.x!==-dir.x||d.y!==-dir.y)dir=d}let k=e=>{let m={ArrowUp:{x:0,y:-1},ArrowDown:{x:0,y:1},ArrowLeft:{x:-1,y:0},ArrowRight:{x:1,y:0}};if(m[e.key]){e.preventDefault();set(m[e.key])}};document.addEventListener('keydown',k);let timer=setInterval(step,150);controls([['↑',()=>set({x:0,y:-1})],['←',()=>set({x:-1,y:0})],['↓',()=>set({x:0,y:1})],['→',()=>set({x:1,y:0})],['Reiniciar',()=>{snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];dir={x:1,y:0};score=0;over=false;food={x:12,y:8};draw()}]]);cleanup=()=>{clearInterval(timer);document.removeEventListener('keydown',k)};draw()}
+
+function pixelGame(){
+let [c,x]=canvas(360,300),px=25,py=220,vy=0,score=0,over=false,won=false,frame=0;
+const ground=260,world=1700;
+const platforms=[
+{x:0,y:260,w:1700,h:40},
+{x:190,y:215,w:100,h:14},
+{x:390,y:190,w:110,h:14},
+{x:620,y:215,w:110,h:14},
+{x:880,y:185,w:120,h:14},
+{x:1160,y:215,w:110,h:14}
+];
+const coins=[
+{x:225,y:180},{x:430,y:155},{x:665,y:180},
+{x:925,y:150},{x:1200,y:180},{x:1390,y:220}
+];
+const obstacles=[
+{x:330,y:232,w:25,h:28},
+{x:550,y:232,w:30,h:28},
+{x:790,y:232,w:28,h:28},
+{x:1080,y:232,w:30,h:28},
+{x:1340,y:232,w:30,h:28}
+];
+let camera=0,timer,keys={},controlBox;
+function draw(){
+x.fillStyle='#18243d';x.fillRect(0,0,360,300);
+x.fillStyle='#263e63';
+for(let i=0;i<35;i++){
+let sx=(i*83-camera*.25)%380;
+if(sx<0)sx+=380;
+x.fillRect(sx,(i*47)%180,3,3);
+}
+platforms.forEach(p=>{
+x.fillStyle='#79543c';x.fillRect(p.x-camera,p.y,p.w,p.h);
+x.fillStyle='#55b85b';x.fillRect(p.x-camera,p.y,p.w,6);
+});
+coins.forEach(q=>{
+if(!q.got){
+x.fillStyle='#ffd34e';x.beginPath();
+x.arc(q.x-camera,q.y,8,0,Math.PI*2);x.fill();
+x.fillStyle='#fff1a6';x.fillRect(q.x-camera-2,q.y-5,3,9);
+}
+});
+obstacles.forEach(o=>{
+x.fillStyle='#e45b55';x.fillRect(o.x-camera,o.y,o.w,o.h);
+x.fillStyle='#ffb0a0';x.fillRect(o.x-camera+5,o.y+5,5,5);
+});
+x.fillStyle='#4bd3ff';x.fillRect(px-camera,py,24,30);
+x.fillStyle='#fff';x.fillRect(px-camera+5,py+7,4,4);
+x.fillRect(px-camera+15,py+7,4,4);
+x.fillStyle='#f7d35c';x.font='bold 15px Arial';
+x.fillText('MOEDAS: '+score,10,22);
+x.fillStyle='#fff';x.fillRect(10,32,340,5);
+x.fillStyle='#55d68b';x.fillRect(10,32,340*Math.min(px/world,1),5);
+x.fillStyle='#ffd34e';x.fillRect(1510-camera,220,12,40);
+if(over||won){
+x.fillStyle='#000b';x.fillRect(0,0,360,300);
+x.fillStyle='white';x.textAlign='center';
+x.font='bold 25px Arial';
+x.fillText(won?'FASE CONCLUÍDA!':'VOCÊ CAIU!',180,130);
+x.font='16px Arial';
+x.fillText('Moedas: '+score+' · Toque em Reiniciar',180,160);
+x.textAlign='left';
+}
+}
+function finish(win){
+if(over||won)return;
+over=!win;won=win;draw();
+}
+function tick(){
+if(over||won)return;
+frame++;
+let oldY=py;
+if(keys.left)px-=3;
+if(keys.right)px+=3;
+px=Math.max(0,Math.min(world-24,px));
+vy+=.48;py+=vy;
+for(const p of platforms){
+if(vy>=0&&oldY+30<=p.y&&py+30>=p.y&&px+24>p.x&&px<p.x+p.w){
+py=p.y-30;vy=0;
+}
+}
+for(const q of coins){
+if(!q.got&&Math.abs(px+12-q.x)<19&&Math.abs(py+15-q.y)<20){
+q.got=true;score++;
+}
+}
+for(const o of obstacles){
+if(px+22>o.x&&px+2<o.x+o.w&&py+28>o.y&&py+3<o.y+o.h){
+finish(false);return;
+}
+}
+if(py>330){finish(false);return;}
+if(px>=1500){finish(true);return;}
+camera=Math.max(0,Math.min(world-360,px-140));
+draw();
+timer=setTimeout(tick,30);
+}
+function jump(){
+if(!over&&!won&&Math.abs(py+30-ground)<3 || (!over&&!won&&platforms.some(p=>Math.abs(py+30-p.y)<3&&px+24>p.x&&px<p.x+p.w))){
+vy=-10;
+}
+}
+function restart(){
+clearTimeout(timer);px=25;py=220;vy=0;score=0;
+over=false;won=false;camera=0;
+coins.forEach(q=>q.got=false);
+keys={};tick();
+}
+let keydown=e=>{
+if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key))e.preventDefault();
+if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;
+if(e.key==='ArrowRight'||e.key==='d')keys.right=true;
+if(e.key==='ArrowUp'||e.key===' '||e.key==='w')jump();
+};
+let keyup=e=>{
+if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;
+if(e.key==='ArrowRight'||e.key==='d')keys.right=false;
+};
+document.addEventListener('keydown',keydown);
+document.addEventListener('keyup',keyup);
+controlBox=controls([
+['◀',()=>{px=Math.max(0,px-25);draw()}],
+['PULAR',jump],
+['▶',()=>{px=Math.min(world-24,px+25);draw()}],
+['Reiniciar',restart]
+]);
+cleanup=()=>{
+clearTimeout(timer);
+document.removeEventListener('keydown',keydown);
+document.removeEventListener('keyup',keyup);
+controlBox.remove();
+};
+draw();tick();
+}
+
 render();
 </script>
 </body></html>
