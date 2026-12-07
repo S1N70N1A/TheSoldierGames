@@ -1,0 +1,13 @@
+{
+  "games": [
+    {
+      "id": "soldier-jump",
+      "name": "Soldier Jump",
+      "cat": "Aventura",
+      "emoji": "🪖",
+      "colors": ["#2875a5", "#14202c"],
+      "desc": "Pule os obstáculos, sobreviva e consiga a maior pontuação!",
+      "folder": "games/soldier-jump/"
+    }
+  ]
+}

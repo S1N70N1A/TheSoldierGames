@@ -62,12 +62,44 @@ const games=[
 ];
 const grid=document.getElementById('grid'),modal=document.getElementById('modal'),stage=document.getElementById('stage'),statusEl=document.getElementById('status');
 let activeCat='Todos',query='',cleanup=()=>{};
-function render(){let list=games.filter(g=>(activeCat==='Todos'||g.cat===activeCat)&&(g.name+' '+g.cat).toLowerCase().includes(query));grid.innerHTML=list.map(g=>`<article class="game-card" data-id="${g.id}" style="--c1:${g.colors[0]};--c2:${g.colors[1]}"><div class="cover"><span>${g.emoji}</span><b class="tag">${g.cat}</b></div><div class="card-info"><h3>${g.name}</h3><p>${g.desc}</p><div class="card-bottom"><span>GRÁTIS · NAVEGADOR</span><button class="play" data-play="${g.id}">JOGAR</button></div></div></article>`).join('');document.getElementById('count').textContent=list.length+' jogo(s)';document.getElementById('empty').style.display=list.length?'none':'block';}
+function escapeHTML(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(){
+let list=games.filter(g=>(activeCat==='Todos'||g.cat===activeCat)&&(g.name+' '+g.cat).toLowerCase().includes(query));
+grid.innerHTML=list.map(g=>`<article class="game-card" data-id="${escapeHTML(g.id)}" style="--c1:${g.colors[0]};--c2:${g.colors[1]}"><div class="cover"><span>${escapeHTML(g.emoji)}</span><b class="tag">${escapeHTML(g.cat)}</b></div><div class="card-info"><h3>${escapeHTML(g.name)}</h3><p>${escapeHTML(g.desc)}</p><div class="card-bottom"><span>GRÁTIS · NAVEGADOR</span><button class="play" data-play="${escapeHTML(g.id)}">JOGAR</button></div></div></article>`).join('');
+document.getElementById('count').textContent=list.length+' jogo(s)';
+document.getElementById('empty').style.display=list.length?'none':'block';
+}
+async function loadExtraGames(){
+try{
+const response=await fetch('./games.json');
+if(!response.ok)throw new Error('Não foi possível carregar games.json');
+const catalog=await response.json();
+if(!Array.isArray(catalog.games))throw new Error('Formato inválido do catálogo');
+const known=new Set(games.map(g=>g.id));
+catalog.games.forEach(item=>{
+if(!item||typeof item!=='object'||known.has(item.id))return;
+if(typeof item.id!=='string'||! /^[a-z0-9_-]+$/i.test(item.id))return;
+if(typeof item.folder!=='string'||! /^games\/[a-z0-9_-]+\/$/i.test(item.folder))return;
+if(!['name','cat','emoji','desc'].every(k=>typeof item[k]==='string'&&item[k].trim()))return;
+if(!Array.isArray(item.colors)||item.colors.length!==2||!item.colors.every(c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)))return;
+games.push({...item,external:true});
+known.add(item.id);
+if(!Array.from(document.querySelectorAll('#filters [data-cat]')).some(b=>b.dataset.cat===item.cat)){
+const chip=document.createElement('button');
+chip.className='chip';
+chip.dataset.cat=item.cat;
+chip.textContent=item.cat;
+document.getElementById('filters').append(chip);
+}
+});
+render();
+}catch(error){console.warn('Catálogo adicional:',error);}
+}
 document.getElementById('filters').addEventListener('click',e=>{let b=e.target.closest('button[data-cat]');if(!b)return;activeCat=b.dataset.cat;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));render()});
 document.getElementById('search').addEventListener('input',e=>{query=e.target.value.toLowerCase().trim();render()});
 grid.addEventListener('click',e=>{let b=e.target.closest('[data-play]');if(b)openGame(b.dataset.play)});
 function say(t){statusEl.textContent=t}
-function openGame(id){let g=games.find(x=>x.id===id);if(!g)return;cleanup();stage.innerHTML='';document.getElementById('modalTitle').textContent=g.name;document.getElementById('description').textContent=g.desc;modal.classList.add('open');say('');({race:raceGame,adventure:adventureGame,blocks:blocksGame,shooter:shooterGame,memory:memoryGame,football:footballGame,snake:snakeGame,pixel:pixelGame})[id]();}
+function openGame(id){let g=games.find(x=>x.id===id);if(!g)return;cleanup();stage.innerHTML='';document.getElementById('modalTitle').textContent=g.name;document.getElementById('description').textContent=g.desc;modal.classList.add('open');say('');if(g.external){let frame=document.createElement('iframe');frame.src=g.folder+'index.html';frame.title=g.name;frame.style.cssText='width:100%;height:500px;border:0;background:#fff';frame.setAttribute('sandbox','allow-scripts allow-pointer-lock');frame.setAttribute('allowfullscreen','');stage.append(frame);return;}({race:raceGame,adventure:adventureGame,blocks:blocksGame,shooter:shooterGame,memory:memoryGame,football:footballGame,snake:snakeGame,pixel:pixelGame})[id]();}
 function closeGame(){cleanup();modal.classList.remove('open');stage.innerHTML=''}
 document.getElementById('close').onclick=closeGame;modal.addEventListener('click',e=>{if(e.target===modal)closeGame()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))closeGame()});
 function canvas(w=480,h=300){let c=document.createElement('canvas');c.width=w;c.height=h;stage.append(c);return [c,c.getContext('2d')]}
@@ -216,5 +248,6 @@ draw();tick();
 }
 
 render();
+loadExtraGames();
 </script>
 </body></html>
