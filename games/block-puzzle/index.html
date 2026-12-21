@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Block Puzzle | TheSoldierGames</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101923;color:white;font-family:Arial,sans-serif;text-align:center;padding:15px}
+h1{font-size:25px;margin:10px}
+p{color:#c5d1dc}
+#score{font-size:21px;font-weight:bold;margin:12px}
+canvas{display:block;width:min(94vw,360px);height:auto;margin:12px auto;background:#172b3b;border:3px solid #66c0f4;border-radius:12px;touch-action:none}
+button{background:#2875a5;color:white;border:0;border-radius:10px;padding:13px 18px;font-size:17px;font-weight:bold;margin:5px;touch-action:manipulation}
+button:active{background:#174665}
+.controls{max-width:340px;margin:auto}
+#message{min-height:25px;color:#ffd166;font-weight:bold}
+a{color:#66c0f4}
+</style>
+</head>
+<body>
+<h1>🧱 Block Puzzle</h1>
+<p>Organize os blocos e complete as linhas!</p>
+<div id="score">Pontos: 0</div>
+<canvas id="game" width="360" height="520"></canvas>
+<div id="message">Toque em JOGAR para começar!</div>
+<div class="controls">
+  <div>
+    <button data-key="up">▲</button>
+  </div>
+  <div>
+    <button data-key="left">◀</button>
+    <button id="action">AÇÃO</button>
+    <button data-key="right">▶</button>
+  </div>
+  <div>
+    <button data-key="down">▼</button>
+  </div>
+  <button id="start">JOGAR / REINICIAR</button>
+</div>
+<p><a href="../../">Voltar à biblioteca</a></p>
+<script>
+const TYPE="block-puzzle";
+const c=document.getElementById("game"),ctx=c.getContext("2d");
+const scoreBox=document.getElementById("score");
+const msg=document.getElementById("message");
+const keys={left:false,right:false,up:false,down:false};
+let running=false,score=0,last=0,elapsed=0;
+let player,zombies,obstacles,snake,food,aim,keeper,ball,grid,piece,fall;
+const shapes=[
+ [[1,1],[1,1]],
+ [[1,1,1],[0,1,0]],
+ [[1,1,1,1]],
+ [[1,0,0],[1,1,1]],
+ [[0,1,1],[1,1,0]]
+];
+function reset(){
+ score=0;elapsed=0;last=0;running=true;
+ player={x:180,y:440,lane:1};
+ obstacles=[];zombies=[];snake=[];food={x:10,y:7};
+ aim=180;keeper=180;ball=null;grid=[];piece=null;fall=0;
+ if(TYPE==="snake-classic"){
+   snake=[{x:9,y:10},{x:8,y:10},{x:7,y:10}];
+   placeFood();
+ }
+ if(TYPE==="block-puzzle"){
+   grid=Array.from({length:16},()=>Array(10).fill(0));
+   newPiece();
+ }
+ msg.textContent="Boa sorte!";
+ updateScore();
+}
+function updateScore(){scoreBox.textContent="Pontos: "+score}
+function end(text){
+ running=false;msg.textContent=text+" Toque em JOGAR para tentar novamente.";
+}
+function placeFood(){
+ do{food={x:Math.floor(Math.random()*18)+1,y:Math.floor(Math.random()*14)+1}}
+ while(snake.some(s=>s.x===food.x&&s.y===food.y));
+}
+function newPiece(){
+ let shape=shapes[Math.floor(Math.random()*shapes.length)];
+ piece={shape:shape.map(r=>r.slice()),x:3,y:0};
+ if(blockHit(piece.x,piece.y,piece.shape))end("Fim de jogo! Pontuação: "+score+".");
+}
+function blockHit(x,y,shape){
+ for(let r=0;r<shape.length;r++)for(let col=0;col<shape[r].length;col++){
+  if(!shape[r][col])continue;
+  let xx=x+col,yy=y+r;
+  if(xx<0||xx>=10||yy>=16||(yy>=0&&grid[yy][xx]))return true;
+ }
+ return false;
+}
+function settle(){
+ piece.shape.forEach((r,dy)=>r.forEach((v,dx)=>{
+  if(v&&piece.y+dy>=0)grid[piece.y+dy][piece.x+dx]=1;
+ }));
+ let full=grid.filter(r=>r.every(v=>v));
+ if(full.length){score+=full.length*100;grid=grid.filter(r=>!r.every(v=>v));
+  while(grid.length<16)grid.unshift(Array(10).fill(0));
+  updateScore();
+ }
+ newPiece();
+}
+function act(){
+ if(!running)return;
+ if(TYPE==="street-football"&&!ball)ball={x:aim,y:455};
+ if(TYPE==="block-puzzle"&&piece){
+  let rotated=piece.shape[0].map((_,i)=>piece.shape.map(r=>r[i]).reverse());
+  if(!blockHit(piece.x,piece.y,rotated))piece.shape=rotated;
+ }
+}
+function move(dir){
+ if(!running)return;
+ if(TYPE==="speed-racer"){
+  if(dir==="left")player.lane=Math.max(0,player.lane-1);
+  if(dir==="right")player.lane=Math.min(2,player.lane+1);
+  player.x=60+player.lane*120;
+ }
+ if(TYPE==="zombie-survival"){
+  if(dir==="left")player.x-=22;if(dir==="right")player.x+=22;
+  if(dir==="up")player.y-=22;if(dir==="down")player.y+=22;
+  player.x=Math.max(15,Math.min(345,player.x));
+  player.y=Math.max(15,Math.min(505,player.y));
+ }
+ if(TYPE==="street-football"){
+  if(dir==="left")aim=Math.max(55,aim-18);
+  if(dir==="right")aim=Math.min(305,aim+18);
+ }
+ if(TYPE==="snake-classic"){
+  const dirs={left:{x:-1,y:0},right:{x:1,y:0},up:{x:0,y:-1},down:{x:0,y:1}};
+  let d=dirs[dir],old=snake[1]||snake[0];
+  if(d&&(snake[0].x+d.x!==old.x||snake[0].y+d.y!==old.y))
+    snakeDir=d;
+ }
+ if(TYPE==="block-puzzle"&&piece){
+  let nx=piece.x+(dir==="left"?-1:dir==="right"?1:0);
+  if(!blockHit(nx,piece.y,piece.shape))piece.x=nx;
+  if(dir==="down"){
+   if(!blockHit(piece.x,piece.y+1,piece.shape))piece.y++;
+   else settle();
+  }
+ }
+}
+let snakeDir={x:1,y:0};
+function update(dt){
+ elapsed+=dt;
+ if(TYPE==="speed-racer"){
+  if(elapsed>650){obstacles.push({x:[60,180,300][Math.floor(Math.random()*3)],y:-35});elapsed=0}
+  obstacles.forEach(o=>o.y+=dt*.32);
+  obstacles=obstacles.filter(o=>o.y<550);
+  score+=Math.floor(dt/20);updateScore();
+  if(obstacles.some(o=>Math.abs(o.x-player.x)<38&&Math.abs(o.y-440)<48))
+    end("Bateu! Pontuação: "+score+".");
+ }
+ if(TYPE==="zombie-survival"){
+  if(elapsed>1050){let side=Math.floor(Math.random()*4);
+   zombies.push({x:side===0?0:side===1?360:Math.random()*360,
+    y:side===2?0:side===3?520:Math.random()*520});elapsed=0}
+  zombies.forEach(z=>{
+   let dx=player.x-z.x,dy=player.y-z.y,d=Math.hypot(dx,dy)||1;
+   z.x+=dx/d*dt*.075;z.y+=dy/d*dt*.075;
+   if(d<24)end("Os zumbis chegaram! Pontuação: "+score+".");
+  });
+  score=Math.floor(performance.now()/1000);updateScore();
+ }
+ if(TYPE==="snake-classic"){
+  fall+=dt;
+  if(fall>135){
+   fall=0;let head={x:snake[0].x+snakeDir.x,y:snake[0].y+snakeDir.y};
+   if(head.x<0||head.x>=20||head.y<0||head.y>=16||
+     snake.some(s=>s.x===head.x&&s.y===head.y)){end("Fim de jogo! Pontuação: "+score+".");return}
+   snake.unshift(head);
+   if(head.x===food.x&&head.y===food.y){score+=10;placeFood();updateScore()}
+   else snake.pop();
+  }
+ }
+ if(TYPE==="street-football"){
+  keeper=180+Math.sin(performance.now()/430)*95;
+  if(ball){ball.y-=dt*.65;
+   if(ball.y<125){
+    if(Math.abs(ball.x-keeper)>43){score+=100;msg.textContent="GOOOOL! +100 pontos!"}
+    else msg.textContent="O goleiro defendeu!";
+    updateScore();ball=null;
+   }
+  }
+ }
+ if(TYPE==="block-puzzle"){
+  fall+=dt;
+  if(fall>600){
+   fall=0;
+   if(piece&&!blockHit(piece.x,piece.y+1,piece.shape))piece.y++;
+   else if(piece)settle();
+  }
+ }
+}
+function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+function draw(){
+ ctx.clearRect(0,0,360,520);
+ if(TYPE==="speed-racer"){
+  rect(35,0,290,520,"#263746");
+  for(let y=0;y<520;y+=65)rect(153,y,5,35,"#e9ecef");
+  rect(player.x-18,420,36,65,"#f77f00");
+  obstacles.forEach(o=>rect(o.x-18,o.y,36,48,"#e63946"));
+ }
+ if(TYPE==="zombie-survival"){
+  rect(0,0,360,520,"#263b2b");
+  zombies.forEach(z=>{ctx.fillStyle="#a3b18a";ctx.beginPath();ctx.arc(z.x,z.y,13,0,7);ctx.fill()});
+  ctx.fillStyle="#66c0f4";ctx.beginPath();ctx.arc(player.x,player.y,15,0,7);ctx.fill();
+ }
+ if(TYPE==="snake-classic"){
+  rect(0,0,360,520,"#142414");
+  rect(food.x*18,food.y*18,16,16,"#e63946");
+  snake.forEach((s,i)=>rect(s.x*18,s.y*18,16,16,i?"#70e000":"#d9ed92"));
+ }
+ if(TYPE==="street-football"){
+  rect(20,20,320,480,"#167a45");
+  ctx.strokeStyle="white";ctx.lineWidth=3;ctx.strokeRect(65,35,230,95);
+  ctx.beginPath();ctx.arc(180,260,55,0,7);ctx.stroke();
+  rect(keeper-35,80,70,18,"#e9c46a");
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(aim,465,9,0,7);ctx.fill();
+  if(ball){ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(ball.x,ball.y,10,0,7);ctx.fill()}
+ }
+ if(TYPE==="block-puzzle"){
+  rect(45,35,270,432,"#263746");
+  for(let y=0;y<16;y++)for(let x=0;x<10;x++)if(grid[y][x])rect(47+x*26,37+y*26,24,24,"#4361ee");
+  if(piece)piece.shape.forEach((r,dy)=>r.forEach((v,dx)=>{
+   if(v)rect(47+(piece.x+dx)*26,37+(piece.y+dy)*26,24,24,"#fca311");
+  }));
+ }
+}
+function loop(t){
+ if(!running){draw();return}
+ let dt=Math.min(t-last||16,40);last=t;
+ update(dt);draw();requestAnimationFrame(loop);
+}
+document.getElementById("start").onclick=()=>{
+ reset();snakeDir={x:1,y:0};requestAnimationFrame(loop);
+};
+document.getElementById("action").onclick=act;
+document.querySelectorAll("[data-key]").forEach(b=>{
+ b.addEventListener("pointerdown",e=>{e.preventDefault();move(b.dataset.key)});
+});
+document.addEventListener("keydown",e=>{
+ const map={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"};
+ if(map[e.key]){e.preventDefault();move(map[e.key])}
+ if(e.code==="Space"){e.preventDefault();act()}
+});
+draw();
+</script>
+</body>
+</html>

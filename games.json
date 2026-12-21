@@ -5,9 +5,72 @@
       "name": "Soldier Jump",
       "cat": "Aventura",
       "emoji": "🪖",
-      "colors": ["#2875a5", "#14202c"],
+      "colors": [
+        "#2875a5",
+        "#14202c"
+      ],
       "desc": "Pule os obstáculos, sobreviva e consiga a maior pontuação!",
       "folder": "games/soldier-jump/"
+    },
+    {
+      "id": "speed-racer",
+      "name": "Corrida Radical",
+      "cat": "Corrida",
+      "emoji": "🏎️",
+      "colors": [
+        "#e85d04",
+        "#202020"
+      ],
+      "desc": "Desvie dos obstáculos e consiga a maior pontuação!",
+      "folder": "games/speed-racer/"
+    },
+    {
+      "id": "zombie-survival",
+      "name": "Sobrevivência Zumbi",
+      "cat": "Ação",
+      "emoji": "🧟",
+      "colors": [
+        "#588157",
+        "#17251a"
+      ],
+      "desc": "Sobreviva aos zumbis pelo maior tempo possível!",
+      "folder": "games/zombie-survival/"
+    },
+    {
+      "id": "street-football",
+      "name": "Futebol de Rua",
+      "cat": "Esporte",
+      "emoji": "⚽",
+      "colors": [
+        "#219653",
+        "#123524"
+      ],
+      "desc": "Acerte o gol e marque muitos pontos!",
+      "folder": "games/street-football/"
+    },
+    {
+      "id": "snake-classic",
+      "name": "Snake Classic",
+      "cat": "Clássico",
+      "emoji": "🐍",
+      "colors": [
+        "#55a630",
+        "#142414"
+      ],
+      "desc": "Coma as frutas e faça a cobrinha crescer!",
+      "folder": "games/snake-classic/"
+    },
+    {
+      "id": "block-puzzle",
+      "name": "Block Puzzle",
+      "cat": "Quebra-cabeça",
+      "emoji": "🧱",
+      "colors": [
+        "#4361ee",
+        "#171a35"
+      ],
+      "desc": "Organize os blocos e complete as linhas!",
+      "folder": "games/block-puzzle/"
     }
   ]
 }
