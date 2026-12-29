@@ -71,6 +71,30 @@
       ],
       "desc": "Organize os blocos e complete as linhas!",
       "folder": "games/block-puzzle/"
-    }
+    },
+{
+  "id": "coin-hunter",
+  "name": "Coin Hunter",
+  "cat": "Aventura",
+  "emoji": "🪙",
+  "colors": [
+    "#f5b82e",
+    "#253b53"
+  ],
+  "desc": "Colete 10 moedas, desvie dos inimigos e vença o desafio!",
+  "folder": "games/coin-hunter/"
+},
+{
+  "id": "brick-breaker",
+  "name": "Brick Breaker",
+  "cat": "Arcade",
+  "emoji": "🧱",
+  "colors": [
+    "#2875a5",
+    "#172a38"
+  ],
+  "desc": "Rebata a bolinha, destrua os blocos e marque pontos!",
+  "folder": "games/brick-breaker/"
+}
   ]
 }

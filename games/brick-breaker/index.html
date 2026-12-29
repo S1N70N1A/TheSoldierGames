@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brick Breaker</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:12px;background:#101923;color:white;font-family:Arial;text-align:center}
+h1{color:#ffd447;margin:8px}
+p{color:#cbd5e1}
+.stats{display:flex;justify-content:center;gap:25px;margin:15px;font-size:18px;flex-wrap:wrap}
+canvas{width:100%;max-width:520px;display:block;margin:auto;background:#101c35;border:3px solid #55b9ee;border-radius:12px;touch-action:none}
+button{padding:13px 22px;border:0;border-radius:10px;background:#2875a5;color:white;font-size:17px;font-weight:bold;margin:10px}
+#msg{min-height:28px;color:#ffd447;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>🧱 BRICK BREAKER</h1>
+<p>Rebata a bolinha e destrua todos os blocos!</p>
+
+<div class="stats">
+ <span>⭐ Pontos: <b id="score">0</b></span>
+ <span>❤️ Vidas: <b id="lives">3</b></span>
+</div>
+
+<canvas id="game" width="480" height="600"></canvas>
+<div id="msg">Toque na tela para controlar a plataforma!</div>
+<button onclick="restart()">🔄 REINICIAR</button>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+const scoreEl=document.getElementById("score");
+const livesEl=document.getElementById("lives");
+const msg=document.getElementById("msg");
+
+const W=480,H=600;
+const colors=["#ff595e","#ffca3a","#8ac926","#1982c4","#b56cff"];
+let paddle,ball,bricks,score,lives,running,ended;
+let right=false,left=false;
+let animation=0,last=0;
+
+function createBricks(){
+ bricks=[];
+ for(let r=0;r<5;r++){
+  for(let c=0;c<8;c++){
+   bricks.push({
+    x:12+c*58,y:65+r*34,
+    w:52,h:23,color:colors[r],alive:true
+   });
+  }
+ }
+}
+
+function restart(){
+ cancelAnimationFrame(animation);
+ paddle={x:195,y:550,w:90,h:13};
+ ball={x:240,y:525,r:9,vx:3,vy:-4};
+ score=0;lives=3;
+ running=true;ended=false;
+ right=false;left=false;
+ createBricks();
+ scoreEl.textContent=score;
+ livesEl.textContent=lives;
+ msg.textContent="Boa sorte! Destrua todos os blocos!";
+ last=performance.now();
+ animation=requestAnimationFrame(loop);
+}
+
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ ctx.fillStyle="#101c35";
+ ctx.fillRect(0,0,W,H);
+
+ // Estrelas decorativas
+ ctx.fillStyle="#ffffff55";
+ for(let i=0;i<35;i++){
+  ctx.fillRect((i*83)%W,(i*137)%H,2,2);
+ }
+
+ // Blocos
+ bricks.forEach(b=>{
+  if(!b.alive)return;
+  ctx.fillStyle=b.color;
+  ctx.fillRect(b.x,b.y,b.w,b.h);
+  ctx.fillStyle="#ffffff44";
+  ctx.fillRect(b.x+3,b.y+3,b.w-6,4);
+ });
+
+ // Plataforma
+ ctx.fillStyle="#53c8ff";
+ ctx.fillRect(paddle.x,paddle.y,paddle.w,paddle.h);
+
+ // Bola
+ ctx.fillStyle="#fff";
+ ctx.beginPath();
+ ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);
+ ctx.fill();
+ ctx.shadowColor="#fff";
+ ctx.shadowBlur=12;
+ ctx.beginPath();
+ ctx.arc(ball.x,ball.y,ball.r/2,0,Math.PI*2);
+ ctx.fill();
+ ctx.shadowBlur=0;
+
+ if(ended){
+  ctx.fillStyle="#000b";
+  ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="#fff";
+  ctx.textAlign="center";
+  ctx.font="bold 34px Arial";
+  ctx.fillText(lives>0?"VOCÊ VENCEU!":"FIM DE JOGO",W/2,280);
+  ctx.font="20px Arial";
+  ctx.fillText("Pontuação: "+score,W/2,320);
+  ctx.textAlign="left";
+ }
+}
+
+function finish(win){
+ running=false;ended=true;
+ msg.textContent=win?"🏆 Parabéns! Você destruiu todos os blocos!":"💔 Suas vidas acabaram. Tente novamente!";
+ draw();
+}
+
+function loseLife(){
+ lives--;
+ livesEl.textContent=lives;
+ if(lives<=0){finish(false);return}
+ ball.x=240;ball.y=525;
+ ball.vx=3;ball.vy=-4;
+ paddle.x=195;
+ msg.textContent="Você perdeu uma vida! Continue!";
+}
+
+function update(dt){
+ if(right)paddle.x+=6*dt;
+ if(left)paddle.x-=6*dt;
+ paddle.x=Math.max(0,Math.min(W-paddle.w,paddle.x));
+
+ ball.x+=ball.vx*dt;
+ ball.y+=ball.vy*dt;
+
+ if(ball.x-ball.r<0||ball.x+ball.r>W)ball.vx*=-1;
+ if(ball.y-ball.r<0)ball.vy=Math.abs(ball.vy);
+
+ // Plataforma
+ if(ball.vy>0&&ball.y+ball.r>=paddle.y&&
+ ball.y-ball.r<=paddle.y+paddle.h&&
+ ball.x>=paddle.x&&ball.x<=paddle.x+paddle.w){
+  let hit=(ball.x-(paddle.x+paddle.w/2))/(paddle.w/2);
+  ball.vx=hit*5;
+  ball.vy=-Math.sqrt(36-ball.vx*ball.vx);
+  ball.y=paddle.y-ball.r;
+ }
+
+ // Blocos
+ for(const b of bricks){
+  if(!b.alive)continue;
+  if(ball.x+ball.r>b.x&&ball.x-ball.r<b.x+b.w&&
+     ball.y+ball.r>b.y&&ball.y-ball.r<b.y+b.h){
+   b.alive=false;
+   ball.vy*=-1;
+   score+=10;
+   scoreEl.textContent=score;
+   break;
+  }
+ }
+
+ if(ball.y-ball.r>H)loseLife();
+
+ if(bricks.every(b=>!b.alive))finish(true);
+}
+
+function loop(now){
+ if(!running)return;
+ const dt=Math.min((now-last)/16.67,2);
+ last=now;
+ update(dt);
+ draw();
+ if(running)animation=requestAnimationFrame(loop);
+}
+
+function movePaddle(e){
+ const rect=canvas.getBoundingClientRect();
+ const x=(e.clientX-rect.left)*W/rect.width;
+ paddle.x=Math.max(0,Math.min(W-paddle.w,x-paddle.w/2));
+}
+
+canvas.addEventListener("pointerdown",e=>{
+ movePaddle(e);
+});
+canvas.addEventListener("pointermove",e=>{
+ if(e.buttons||e.pointerType==="touch")movePaddle(e);
+});
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="ArrowRight"||e.key==="d")right=true;
+ if(e.key==="ArrowLeft"||e.key==="a")left=true;
+});
+document.addEventListener("keyup",e=>{
+ if(e.key==="ArrowRight"||e.key==="d")right=false;
+ if(e.key==="ArrowLeft"||e.key==="a")left=false;
+});
+
+restart();
+</script>
+</body>
+</html>
