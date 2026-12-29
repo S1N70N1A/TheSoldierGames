@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cyber Battle 634</title>
+<style>
+body{background:#102b19;color:white;font-family:Arial;text-align:center;padding:12px}
+canvas{background:#202b38;border:3px solid #70db70;width:100%;max-width:360px;touch-action:manipulation}
+button{padding:13px;margin:5px;border:0;border-radius:9px;font-weight:bold}
+.memory-controls{display:none}
+</style>
+</head>
+<body>
+<h1>🎮 Cyber Battle 634</h1>
+<p>Supere desafios no jogo Cyber Battle 634!</p>
+<p>Pontos: <span id="score">0</span></p>
+<canvas id="game" width="360" height="500"></canvas>
+<div>
+<button onclick="move(-1)">⬅️</button>
+<button onclick="move(1)">➡️</button>
+<button onclick="start()">INICIAR</button>
+<button onclick="action()">AÇÃO</button>
+</div>
+<div class="memory-controls" id="memoryControls">
+<button onclick="chooseMemory(1)">1</button>
+<button onclick="chooseMemory(2)">2</button>
+<button onclick="chooseMemory(3)">3</button>
+<button onclick="chooseMemory(4)">4</button>
+</div>
+<p id="status">Pressione INICIAR.</p>
+
+<script>
+const MOTOR="memory";
+const COLOR="#70db70";
+const SPEED=7;
+
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+const scoreText=document.getElementById("score");
+const statusText=document.getElementById("status");
+
+let running=false;
+let score=0;
+let player=165;
+let obstacles=[];
+let coins=[];
+let targets=[];
+let lane=1;
+let paddle=145;
+let ball={x:180,y:180,dx:3,dy:4};
+
+let sequence=[];
+let memoryIndex=0;
+let memoryShow=false;
+
+let ready=false;
+let startTime=0;
+let best=0;
+
+function move(d){
+    if(!running)return;
+
+    if(MOTOR==="lane"){
+        lane=Math.max(0,Math.min(2,lane+d));
+    }else if(MOTOR==="paddle"){
+        paddle=Math.max(0,Math.min(290,paddle+d*35));
+    }else{
+        player=Math.max(0,Math.min(325,player+d*35));
+    }
+}
+
+function action(){
+    if(!running)return;
+
+    if(MOTOR==="reaction"){
+        if(!ready){
+            statusText.textContent="Espere o sinal!";
+            return;
+        }
+        best=Date.now()-startTime;
+        ready=false;
+        score++;
+        scoreText.textContent=score;
+        statusText.textContent="Seu tempo: "+best+" ms";
+    }
+}
+
+function chooseMemory(n){
+    if(!running||MOTOR!=="memory"||memoryShow)return;
+
+    if(n===sequence[memoryIndex]){
+        memoryIndex++;
+        if(memoryIndex===sequence.length){
+            score+=10;
+            scoreText.textContent=score;
+            sequence.push(1+Math.floor(Math.random()*4));
+            memoryIndex=0;
+            memoryShow=true;
+            statusText.textContent="Memorize a nova sequência!";
+            setTimeout(()=>{
+                if(running){
+                    memoryShow=false;
+                    statusText.textContent="Repita a sequência!";
+                }
+            },1500);
+        }
+    }else{
+        running=false;
+        statusText.textContent="Fim de jogo! Pontos: "+score;
+    }
+}
+
+function update(){
+    ctx.clearRect(0,0,360,500);
+
+    if(MOTOR==="runner"){
+        player=Math.max(0,Math.min(315,player));
+        ctx.fillStyle=COLOR;
+        ctx.fillRect(player,420,30,30);
+
+        if(Math.random()<0.035){
+            obstacles.push({x:Math.random()*320,y:-30});
+        }
+
+        for(let o of obstacles){
+            o.y+=SPEED;
+            ctx.fillStyle="#ff5252";
+            ctx.fillRect(o.x,o.y,30,30);
+
+            if(Math.abs(player-o.x)<27&&o.y>390&&o.y<450){
+                running=false;
+                statusText.textContent="Fim de jogo! Pontos: "+score;
+            }
+        }
+        obstacles=obstacles.filter(o=>o.y<520);
+        score++;
+    }
+
+    if(MOTOR==="collector"){
+        ctx.fillStyle=COLOR;
+        ctx.fillRect(player,430,35,35);
+
+        if(Math.random()<0.05){
+            coins.push({x:Math.random()*320,y:-20});
+        }
+
+        for(let c of coins){
+            c.y+=SPEED;
+            ctx.fillStyle="#ffd740";
+            ctx.beginPath();
+            ctx.arc(c.x,c.y,12,0,Math.PI*2);
+            ctx.fill();
+
+            if(Math.abs(player-c.x)<28&&c.y>410&&c.y<470){
+                c.y=600;
+                score+=10;
+            }
+        }
+        coins=coins.filter(c=>c.y<550);
+    }
+
+    if(MOTOR==="target"){
+        if(Math.random()<0.025&&targets.length<5){
+            targets.push({
+                x:30+Math.random()*300,
+                y:40+Math.random()*400
+            });
+        }
+
+        for(let t of targets){
+            ctx.fillStyle="#ff5252";
+            ctx.beginPath();
+            ctx.arc(t.x,t.y,20,0,Math.PI*2);
+            ctx.fill();
+        }
+    }
+
+    if(MOTOR==="memory"){
+        ctx.fillStyle=COLOR;
+        ctx.font="bold 24px Arial";
+        ctx.textAlign="center";
+        ctx.fillText(
+            memoryShow?"Memorize!":"Repita a sequência!",
+            180,100
+        );
+
+        ctx.font="bold 42px Arial";
+        ctx.fillText(
+            memoryShow?sequence.join(" "):"?",
+            180,230
+        );
+    }
+
+    if(MOTOR==="paddle"){
+        ball.x+=ball.dx;
+        ball.y+=ball.dy;
+
+        if(ball.x<10||ball.x>350)ball.dx*=-1;
+        if(ball.y<10)ball.dy*=-1;
+
+        if(ball.y>445&&ball.x>paddle&&ball.x<paddle+70){
+            ball.dy=-Math.abs(ball.dy);
+            score++;
+        }
+
+        if(ball.y>500){
+            running=false;
+            statusText.textContent="Fim de jogo! Pontos: "+score;
+        }
+
+        ctx.fillStyle=COLOR;
+        ctx.fillRect(paddle,460,70,12);
+        ctx.fillStyle="#ffd740";
+        ctx.beginPath();
+        ctx.arc(ball.x,ball.y,10,0,Math.PI*2);
+        ctx.fill();
+    }
+
+    if(MOTOR==="lane"){
+        ctx.strokeStyle="white";
+        ctx.beginPath();
+        ctx.moveTo(120,0);
+        ctx.lineTo(120,500);
+        ctx.moveTo(240,0);
+        ctx.lineTo(240,500);
+        ctx.stroke();
+
+        if(Math.random()<0.04){
+            obstacles.push({
+                lane:Math.floor(Math.random()*3),
+                y:-30
+            });
+        }
+
+        ctx.fillStyle=COLOR;
+        ctx.fillRect(lane*120+40,420,40,40);
+
+        for(let o of obstacles){
+            o.y+=SPEED;
+            ctx.fillStyle="#ff5252";
+            ctx.fillRect(o.lane*120+40,o.y,40,40);
+
+            if(o.lane===lane&&o.y>390&&o.y<460){
+                running=false;
+                statusText.textContent="Fim de jogo! Pontos: "+score;
+            }
+        }
+        obstacles=obstacles.filter(o=>o.y<520);
+        score++;
+    }
+
+    if(MOTOR==="reaction"){
+        ctx.fillStyle=ready?"#00e676":"#ffca28";
+        ctx.font="bold 27px Arial";
+        ctx.textAlign="center";
+        ctx.fillText(
+            ready?"TOQUE EM AÇÃO!":"Espere o sinal verde",
+            180,220
+        );
+        ctx.fillStyle="white";
+        ctx.font="20px Arial";
+        ctx.fillText("Recorde: "+best+" ms",180,280);
+    }
+
+    scoreText.textContent=score;
+}
+
+function start(){
+    running=true;
+    score=0;
+    player=165;
+    lane=1;
+    paddle=145;
+    obstacles=[];
+    coins=[];
+    targets=[];
+    ball={x:180,y:180,dx:3,dy:4};
+    ready=false;
+    sequence=[];
+    memoryIndex=0;
+    memoryShow=false;
+
+    scoreText.textContent="0";
+    statusText.textContent="Jogo iniciado!";
+
+    document.getElementById("memoryControls").style.display=
+        MOTOR==="memory"?"block":"none";
+
+    if(MOTOR==="memory"){
+        sequence=[
+            1+Math.floor(Math.random()*4),
+            1+Math.floor(Math.random()*4),
+            1+Math.floor(Math.random()*4)
+        ];
+        memoryShow=true;
+        statusText.textContent="Memorize a sequência!";
+        setTimeout(()=>{
+            if(running){
+                memoryShow=false;
+                statusText.textContent="Repita a sequência!";
+            }
+        },1800);
+    }
+
+    if(MOTOR==="reaction"){
+        statusText.textContent="Prepare-se...";
+        setTimeout(()=>{
+            if(running){
+                ready=true;
+                startTime=Date.now();
+                statusText.textContent="AGORA!";
+            }
+        },1500+Math.random()*2500);
+    }
+
+    requestAnimationFrame(loop);
+}
+
+function loop(){
+    if(!running)return;
+    update();
+    if(running)requestAnimationFrame(loop);
+}
+
+canvas.addEventListener("click",function(e){
+    if(!running||MOTOR!=="target")return;
+
+    const rect=canvas.getBoundingClientRect();
+    const x=(e.clientX-rect.left)*360/rect.width;
+    const y=(e.clientY-rect.top)*500/rect.height;
+
+    const index=targets.findIndex(t=>
+        Math.hypot(t.x-x,t.y-y)<25
+    );
+
+    if(index!==-1){
+        targets.splice(index,1);
+        score+=10;
+        scoreText.textContent=score;
+    }
+});
+
+document.addEventListener("keydown",e=>{
+    if(e.key==="ArrowLeft")move(-1);
+    if(e.key==="ArrowRight")move(1);
+    if(e.key===" ")action();
+});
+</script>
+</body>
+</html>

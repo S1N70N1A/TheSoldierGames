@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desert Rush</title>
+<style>
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: #38200e;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 16px;
+}
+h1 { color: #e69b45; }
+canvas {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    margin: 15px auto;
+    background: #202b38;
+    border: 3px solid #e69b45;
+    border-radius: 12px;
+}
+button {
+    padding: 13px 22px;
+    border: 0;
+    border-radius: 9px;
+    font-weight: bold;
+    margin: 5px;
+}
+</style>
+</head>
+<body>
+<h1>🏜️ Desert Rush</h1>
+<p>Enfrente uma corrida desafiadora no deserto!</p>
+<p>Pontuação: <span id="score">0</span></p>
+<canvas id="game" width="360" height="500"></canvas>
+<button onclick="move(-1)">⬅️</button>
+<button onclick="move(1)">➡️</button>
+<button onclick="start()">RECOMEÇAR</button>
+<p id="status">Toque em RECOMEÇAR para jogar.</p>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const scoreText = document.getElementById("score");
+const statusText = document.getElementById("status");
+
+let player, obstacles, score, running, frame;
+
+function start() {
+    player = { x: 160, y: 425, w: 38, h: 38 };
+    obstacles = [];
+    score = 0;
+    frame = 0;
+    running = true;
+    scoreText.textContent = score;
+    statusText.textContent = "Desvie dos obstáculos!";
+    requestAnimationFrame(loop);
+}
+
+function move(direction) {
+    if (!player) return;
+    player.x += direction * 35;
+    player.x = Math.max(0, Math.min(322, player.x));
+}
+
+function loop() {
+    if (!running) return;
+
+    frame++;
+    ctx.clearRect(0, 0, 360, 500);
+
+    ctx.fillStyle = "#354454";
+    ctx.fillRect(65, 0, 230, 500);
+
+    if (frame % 45 === 0) {
+        obstacles.push({
+            x: 75 + Math.floor(Math.random() * 190),
+            y: -35,
+            w: 35,
+            h: 35
+        });
+    }
+
+    ctx.fillStyle = "#e69b45";
+    ctx.fillRect(player.x, player.y, player.w, player.h);
+
+    ctx.fillStyle = "#ff5252";
+    for (const obstacle of obstacles) {
+        obstacle.y += 6;
+
+        ctx.fillRect(obstacle.x, obstacle.y, obstacle.w, obstacle.h);
+
+        if (
+            player.x < obstacle.x + obstacle.w &&
+            player.x + player.w > obstacle.x &&
+            player.y < obstacle.y + obstacle.h &&
+            player.y + player.h > obstacle.y
+        ) {
+            running = false;
+            statusText.textContent = "Fim de jogo! Pontuação: " + score;
+            return;
+        }
+    }
+
+    obstacles = obstacles.filter(o => o.y < 510);
+
+    if (frame % 10 === 0) {
+        score++;
+        scoreText.textContent = score;
+    }
+
+    requestAnimationFrame(loop);
+}
+
+document.addEventListener("keydown", event => {
+    if (event.key === "ArrowLeft") move(-1);
+    if (event.key === "ArrowRight") move(1);
+});
+</script>
+</body>
+</html>
