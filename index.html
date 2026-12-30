@@ -24,6 +24,330 @@ footer{border-top:1px solid #293e4f;margin-top:45px;padding:24px 20px;color:#819
 @media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.navlinks{gap:10px}}
 @media(max-width:650px){.nav{flex-wrap:wrap;gap:12px}.brand{font-size:19px}.navlinks{order:3;width:100%;overflow:auto}.search{margin-left:auto;max-width:180px}.wrap{padding:18px 13px}.hero{padding:22px;min-height:190px}.hero-mark{font-size:68px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cover{height:112px;font-size:48px}.card-info{padding:10px}.section-head{margin-top:24px}.stage{min-height:270px;padding:8px}}
 @media(max-width:380px){.grid{grid-template-columns:1fr}.game-card{display:grid;grid-template-columns:115px 1fr}.cover{height:100%;min-height:125px}.hero-mark{display:none}}
+/* ===== THE SOLDIER GAMES - NEON FUTURISTA ===== */
+
+:root{
+ --bg:#070914;
+ --panel:#101326;
+ --panel2:#171a35;
+ --blue:#00d9ff;
+ --cyan:#00f5ff;
+ --text:#edf7ff;
+ --muted:#a7b4d1;
+ --line:#34336d;
+}
+
+body{
+ background:
+ radial-gradient(ellipse at 15% 10%,#20205a 0%,transparent 42%),
+ radial-gradient(ellipse at 85% 20%,#102b55 0%,transparent 40%),
+ linear-gradient(135deg,#050610,#0b1020 55%,#100824);
+ background-attachment:fixed;
+}
+
+.top{
+ background:rgba(7,9,20,.94);
+ border-bottom:1px solid #00d9ff66;
+ box-shadow:0 4px 22px #00d9ff18;
+}
+
+.brand span,.eyebrow{
+ color:#00eaff;
+ text-shadow:0 0 12px #00d9ff99;
+}
+
+.hero{
+ background:
+ linear-gradient(110deg,#111b3cee,#21123ddd,#101c35ee);
+ border:1px solid #00d9ff88;
+ box-shadow:0 0 18px #00d9ff22,inset 0 0 25px #713bff18;
+}
+
+.hero h1{
+ text-shadow:0 0 16px #00cfff66;
+}
+
+.primary{
+ background:linear-gradient(110deg,#00cfff,#7160ff);
+ color:#fff;
+ box-shadow:0 0 16px #00cfff66;
+}
+
+.game-card{
+ background:linear-gradient(145deg,#14172e,#0b1020);
+ border:1px solid #5040a0;
+ box-shadow:0 0 9px #754bff18;
+ transition:transform .2s,border-color .3s,box-shadow .3s;
+}
+
+.game-card:hover{
+ border-color:#00eaff;
+ box-shadow:0 0 16px #00d9ff55,0 0 28px #713bff22;
+}
+
+.chip{
+ background:#11162b;
+ border-color:#484080;
+}
+
+.chip.active,.chip:hover{
+ background:#25205a;
+ border-color:#00eaff;
+ box-shadow:0 0 10px #00d9ff44;
+}
+
+.search{
+ background:#090d1c;
+ border-color:#414080;
+}
+
+.search:focus{
+ border-color:#00eaff;
+ box-shadow:0 0 10px #00d9ff55;
+}
+
+.play,.control,.close{
+ background:linear-gradient(110deg,#183e69,#39246b);
+ border:1px solid #00cfff88;
+ color:#fff;
+}
+
+.play:hover,.control:hover,.close:hover{
+ border-color:#00f5ff;
+ box-shadow:0 0 12px #00d9ff66;
+}
+
+.section-head h2{
+ text-shadow:0 0 12px #794bff55;
+}
+
+footer{
+ border-color:#5140a066;
+}
+
+.dialog{
+ background:#101326;
+ border-color:#00d9ff88;
+ box-shadow:0 0 30px #00d9ff33,0 20px 70px #000b;
+}
+
+.stage{
+ background:#070b18;
+ border-color:#6650b0;
+}
+
+@keyframes neonPulse{
+ 0%,100%{
+  border-color:#00d9ff88;
+  box-shadow:0 0 10px #00d9ff22;
+ }
+ 50%{
+  border-color:#a855f788;
+  box-shadow:0 0 16px #a855f733;
+ }
+}
+
+.hero{
+ animation:neonPulse 6s ease-in-out infinite;
+}
+
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{
+  animation:none!important;
+  transition:none!important;
+  scroll-behavior:auto!important;
+ }
+}
+/* ===== BRILHO NEON INTENSO ===== */
+
+body{
+ background-size:200% 200%;
+ animation:neonBackground 12s ease-in-out infinite alternate;
+}
+
+@keyframes neonBackground{
+ 0%{background-position:0% 50%}
+ 100%{background-position:100% 50%}
+}
+
+.brand{
+ text-shadow:
+ 0 0 5px #00eaff,
+ 0 0 12px #00eaff,
+ 0 0 25px #008cff;
+}
+
+.brand span{
+ color:#00f5ff;
+ text-shadow:
+ 0 0 5px #00f5ff,
+ 0 0 15px #00f5ff,
+ 0 0 30px #008cff;
+}
+
+.hero h1{
+ text-shadow:
+ 0 0 5px #00d9ff,
+ 0 0 15px #00d9ff,
+ 0 0 30px #8b5cff;
+}
+
+.hero{
+ box-shadow:
+ 0 0 8px #00d9ff,
+ 0 0 20px #00d9ff66,
+ 0 0 40px #8b5cff44,
+ inset 0 0 25px #00d9ff22;
+}
+
+.game-card{
+ box-shadow:
+ 0 0 5px #8b5cff55,
+ 0 0 12px #8b5cff22;
+}
+
+.game-card:hover{
+ box-shadow:
+ 0 0 8px #00eaff,
+ 0 0 20px #00eaff99,
+ 0 0 35px #8b5cff77;
+}
+
+.eyebrow{
+ text-shadow:
+ 0 0 5px #00f5ff,
+ 0 0 15px #00f5ff;
+}
+
+.primary{
+ box-shadow:
+ 0 0 8px #00d9ff,
+ 0 0 20px #00d9ff99,
+ 0 0 35px #754bff66;
+}
+
+.chip.active{
+ box-shadow:
+ 0 0 8px #00eaff,
+ 0 0 18px #00eaff77;
+}
+
+@media(prefers-reduced-motion:reduce){
+ body{animation:none}
+}
+/* ===== THE SOLDIER GAMES - RAINBOW NEON ===== */
+
+body{
+ background:
+ radial-gradient(ellipse at 5% 15%,#ff00cc35,transparent 35%),
+ radial-gradient(ellipse at 95% 20%,#00eaff35,transparent 35%),
+ radial-gradient(ellipse at 50% 75%,#7b00ff30,transparent 40%),
+ radial-gradient(ellipse at 20% 95%,#00ff9930,transparent 35%),
+ #050611;
+ background-attachment:fixed;
+}
+
+@keyframes rainbowGlow{
+ 0%,100%{
+  text-shadow:0 0 5px #00eaff,0 0 15px #00eaff,0 0 30px #008cff;
+ }
+ 25%{
+  text-shadow:0 0 5px #ff28d7,0 0 15px #ff28d7,0 0 30px #a000ff;
+ }
+ 50%{
+  text-shadow:0 0 5px #aaff00,0 0 15px #aaff00,0 0 30px #00ff88;
+ }
+ 75%{
+  text-shadow:0 0 5px #ff8c00,0 0 15px #ff3158,0 0 30px #ff00aa;
+ }
+}
+
+@keyframes rainbowBorder{
+ 0%,100%{
+  border-color:#00eaff;
+  box-shadow:0 0 8px #00eaff,0 0 20px #00eaff55;
+ }
+ 25%{
+  border-color:#ff28d7;
+  box-shadow:0 0 8px #ff28d7,0 0 20px #ff28d755;
+ }
+ 50%{
+  border-color:#aaff00;
+  box-shadow:0 0 8px #aaff00,0 0 20px #aaff0055;
+ }
+ 75%{
+  border-color:#ff8c00;
+  box-shadow:0 0 8px #ff8c00,0 0 20px #ff8c0055;
+ }
+}
+
+.brand{
+ animation:rainbowGlow 7s linear infinite;
+}
+
+.brand span{
+ color:#fff;
+}
+
+.hero h1{
+ animation:rainbowGlow 7s linear infinite;
+}
+
+.eyebrow{
+ color:#00f5ff;
+ text-shadow:0 0 8px #00f5ff,0 0 20px #00f5ff;
+}
+
+.hero{
+ animation:rainbowBorder 8s linear infinite;
+}
+
+.primary{
+ background:linear-gradient(110deg,#00eaff,#8b35ff,#ff28d7,#ff8c00);
+ background-size:250% 250%;
+ animation:rainbowBackground 5s ease infinite;
+ box-shadow:0 0 12px #00eaff,0 0 25px #ff28d766;
+ color:white;
+}
+
+@keyframes rainbowBackground{
+ 0%{background-position:0% 50%}
+ 50%{background-position:100% 50%}
+ 100%{background-position:0% 50%}
+}
+
+.game-card{
+ animation:rainbowBorder 12s linear infinite;
+}
+
+.game-card:nth-child(3n+1){animation-delay:-3s}
+.game-card:nth-child(3n+2){animation-delay:-6s}
+
+.game-card:hover{
+ box-shadow:
+ 0 0 12px #00eaff,
+ 0 0 25px #ff28d7,
+ 0 0 40px #8b35ff;
+}
+
+.chip.active{
+ animation:rainbowBorder 5s linear infinite;
+}
+
+.play{
+ background:linear-gradient(110deg,#00bfff,#873cff,#ff28b9);
+ box-shadow:0 0 10px #00eaff88;
+}
+
+.dialog{
+ animation:rainbowBorder 10s linear infinite;
+}
+
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{
+  animation:none!important;
+ }
+}
 </style>
 </head>
 <body>
